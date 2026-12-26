@@ -20,11 +20,24 @@ export default {
     },
     mounted() {
         this.intervalId = setInterval(this.updateVirus, 4000); // Update virus every 5 seconds
+        this.setVideoRate();
+        this.$refs.labVideo.addEventListener('loadedmetadata', this.setVideoRate);
+        this.$refs.labVideo.addEventListener('play', this.setVideoRate);
     },
     beforeDestroy() {
         clearInterval(this.intervalId);
+        this.$refs.labVideo.removeEventListener('loadedmetadata', this.setVideoRate);
+        this.$refs.labVideo.removeEventListener('play', this.setVideoRate);
     },
     methods: {
+        // HTMLMediaElement.playbackRate resets to defaultPlaybackRate when a new source loads.
+        setVideoRate() {
+            const video = this.$refs.labVideo;
+            if (video) {
+                video.defaultPlaybackRate = 1;
+                video.playbackRate = 1;
+            }
+        },
         updateVirus() {
             this.metaIndex = (this.metaIndex + 1) % this.meta.length;
             this.currentMeta = this.meta[this.metaIndex];
@@ -61,7 +74,7 @@ export default {
 
             <!-- class="italic" -->
             <div class="w-full flex flex-col items-center mb-2 mt-5">
-                <video src="/assets/people/lab_video.mp4" poster="/assets/people/lab_video_poster.jpg"
+                <video ref="labVideo" src="/assets/people/lab_video.mp4" poster="/assets/people/lab_video_poster.jpg"
                      autoplay muted loop playsinline
                      aria-label="Lab video"
                      class="rounded-lg shadow-lg border border-gray-300 max-w-full h-auto"
